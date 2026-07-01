@@ -1,0 +1,5 @@
+{
+  "main": "../dist/sub.js",
+  "module": "../dist/sub.js",
+  "sideEffects": false
+}

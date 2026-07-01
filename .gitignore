@@ -1,0 +1,5 @@
+/_build/
+/deps/
+/priv/build/
+*.beam
+erl_crash.dump

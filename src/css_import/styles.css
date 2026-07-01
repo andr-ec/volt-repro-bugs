@@ -1,0 +1,7 @@
+/* Bare (package) @import — the specifier does not start with ./ or ../
+   Vite/LightningCSS resolve this against node_modules. */
+@import "csslib/theme.css";
+
+.local-rule {
+  color: blue;
+}
