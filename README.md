@@ -142,3 +142,28 @@ read `manifest[entry]["css"]` itself to `<link>` those styles.)
 | 3 | JS resolver | subpath directory `package.json` main ignored → silent undefined global | `package_resolver.ex:313,323` |
 | 7 | assets | `?raw` ignored on `.md` (non-asset ext) | `mime.ex:16,49` |
 | 10 | Vue / dev | SFC `<style>` not served in dev (prod OK) | `plugin/vue.ex:36,62-64` |
+
+---
+
+## Dev-server verification
+
+The failures above are from `mix volt.build` (production). To confirm they also
+manifest in **development**, `dev_server_check.exs` stands up the real
+`Volt.DevServer` over HTTP (Bandit) and fetches each module the way a browser
+would:
+
+```bash
+mix run --no-halt dev_server_check.exs
+```
+
+Observed (default prefix `/assets`, root `.`):
+
+| # | Request | Result |
+|---|---------|--------|
+| 10 | `GET /assets/src/vue_style/Widget.vue` | **200**, but the served module is the script + render function importing only `/@vendor/vue.js` — **no style import** (no `.css`, no `?vue&type=style`, no `#639`). The style is never requested, so the component is unstyled. |
+| 7 | `GET /assets/src/md_raw/note.md?raw` | **500** — no module is served for `.md?raw` (unhandled; same non-asset root cause). |
+| 3 | `GET /assets/src/dir_pkg/app.js` | **200**; `dirlib/sub` is rewritten to `/@vendor/dirlib__slash__sub.js`, which returns **404 `vendor module not found: dirlib/sub`**. |
+| 2 | `GET /assets/src/css_import/styles.css` | **500** compilation error (bare `@import` unresolved). |
+
+`vendor/vue` is a tiny stub so the dev server can resolve the SFC's `vue` import;
+`bandit`/`req` are dev-only, used solely by this script.

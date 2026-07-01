@@ -17,6 +17,11 @@ defmodule VoltBugs.MixProject do
   # Pinned exactly so the reproductions are deterministic. 0.14.12 is the
   # latest release at time of writing.
   defp deps do
-    [{:volt, "== 0.14.12"}]
+    [
+      {:volt, "== 0.14.12"},
+      # Only for dev_server_check.exs — stand up the dev server over real HTTP.
+      {:bandit, "~> 1.11"},
+      {:req, "~> 0.5"}
+    ]
   end
 end
